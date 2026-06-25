@@ -1,0 +1,206 @@
+/* ==========================================================================
+   CONFIGURACIÓN GENERAL (TEMA OSCURO FONDOS)
+   ========================================================================== */
+html, body {
+    background-color: #000 !important;
+    background-image: none !important;
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    color: #fff !important;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar {
+    background-color: #000 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.navbar-brand {
+    font-weight: 700;
+}
+
+.pizarra-container {
+    background-color: #000 !important;
+    background-image: none !important;
+    padding: 20px;
+    width: 100%;
+}
+
+/* ==========================================================================
+   PANEL CREAR NOTAS
+   ========================================================================== */
+.crear-panel {
+    background: rgba(0, 0, 0, .96) !important;
+    border: 1px solid rgba(255, 255, 255, .15) !important;
+    border-radius: 18px;
+    color: #fff;
+    max-width: 420px;
+    margin: 0 auto 20px;
+    padding: 15px;
+}
+
+.crear-panel h5 {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.crear-panel label {
+    color: #fff;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.crear-panel input.form-control,
+.crear-panel textarea.form-control {
+    background: rgba(255, 255, 255, .08) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, .15) !important;
+    border-radius: 10px;
+}
+
+.crear-panel textarea.form-control {
+    min-height: 80px;
+}
+
+.crear-nota-form .form-control-color {
+    width: 50px;
+    height: 38px;
+    padding: 0;
+}
+
+.color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: inline-block;
+    border: 1px solid rgba(255, 255, 255, .2);
+}
+
+/* ==========================================================================
+   TABLERO DE LA PIZARRA
+   ========================================================================== */
+.pizarra {
+    position: relative; /* CRUCIAL: Contenedor de referencia para las notas absolutas */
+    background-color: #000 !important;
+    background-image: none !important;
+    width: 100%;
+    min-height: 100vh;
+    overflow: auto;
+    display: block;
+}
+
+/* ==========================================================================
+   POST-ITS COPIADOS DEL ESTILO ORIGINAL
+   ========================================================================== */
+.post-it {
+    position: absolute; /* CRUCIAL: Distribución libre mediante 'top' y 'left' */
+    width: 260px;
+    min-height: 180px;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .25);
+    cursor: grab;
+    user-select: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.post-it:hover {
+    transform: translateY(-2px);
+}
+
+/* Prevención de tirones (lag) al arrastrar con JS */
+.post-it.dragging {
+    z-index: 9999;
+    cursor: grabbing;
+    transition: none !important;
+    transform: scale(1.03);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .4);
+}
+
+/* --- Elementos internos del Post-it --- */
+.post-it-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.post-it-titulo {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #333 !important; /* Forzar color oscuro para leerse sobre fondo pastel */
+}
+
+.post-it-close {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #444;
+    font-size: 18px;
+    padding: 0;
+}
+
+.post-it-close:hover {
+    color: red;
+}
+
+.post-it-contenido {
+    margin-bottom: 40px;
+}
+
+.post-it-contenido p {
+    color: #333 !important; /* Forzar color oscuro */
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0;
+    word-break: break-word; /* Evita roturas por textos largos */
+}
+
+.post-it-footer {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.post-it-acciones {
+    display: flex;
+    gap: 6px;
+}
+
+.fecha {
+    color: #555;
+    font-size: 11px;
+}
+
+/* ==========================================================================
+   PALETAS DE COLOR DE LAS TARJETAS
+   ========================================================================== */
+.color-amarillo { background: #FFF35A; }
+.color-verde    { background: #A5F5B0; }
+.color-morado   { background: #E58BF8; }
+.color-azul     { background: #79C8FF; }
+.color-rosa     { background: #FF9EC6; }
+.color-naranja  { background: #FFB066; }
+
+/* Tareas completadas */
+.completada {
+    opacity: .65;
+}
+.completada .post-it-titulo,
+.completada .post-it-contenido p {
+    text-decoration: line-through;
+}
+
+/* Mensajes vacíos */
+.vacio-mensaje {
+    color: #fff;
+    text-align: center;
+    margin-top: 100px;
+}
