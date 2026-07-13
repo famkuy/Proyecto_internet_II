@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar tarea</title>
+    <!-- Google Fonts: Inter para mantener consistencia visual -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .color-preview {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid #ced4da;
+            display: inline-block;
+            min-width: 42px;
+        }
+        .input-group-text.color-preview {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 0;
+            width: auto;
+            min-width: 42px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Navbar estilizada con degradado oscuro -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+        <div class="container">
+            <span class="navbar-brand fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-pencil-square text-primary"></i> Panel de Gestión
+            </span>
+            <a href="{% url 'empleado_detalle' empleado.id %}" class="btn btn-outline-light btn-sm rounded-2 px-3">
+                <i class="bi bi-arrow-left"></i> Volver al detalle
+            </a>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <!-- Tarjeta del Formulario limpia y redondeada -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-sm-5 bg-white">
+                    <div class="mb-4">
+                        <h2 class="h4 fw-bold text-dark mb-1">Modificar Tarea</h2>
+                        <p class="text-muted small">Editando la asignación actual de <span class="fw-semibold text-dark">{{ empleado.nombre }}</span>.</p>
+                    </div>
+
+                    <form method="post" class="django-form-group">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <!-- Campo: Título -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-secondary small fw-medium mb-1">Título de la tarea</label>
+                                {{ form.titulo }}
+                            </div>
+                            
+                            <!-- Campo: Color con Preview Integrado -->
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-secondary small fw-medium mb-1">Color del post-it</label>
+                                <div class="input-group">
+                                    {{ form.color }}
+                                    <span class="input-group-text color-preview" id="colorPreviewTask"></span>
+                                </div>
+                            </div>
+                            
+                            <!-- Campo: Descripción -->
+                            <div class="col-12">
+                                <label class="form-label text-secondary small fw-medium mb-1">Descripción detallada</label>
+                                {{ form.descripcion }}
+                            </div>
+                            
+                            <!-- Campo: Estado -->
+                            <div class="col-12 mb-2">
+                                <label class="form-label text-secondary small fw-medium mb-1">Estado actual</label>
+                                {{ form.estado }}
+                            </div>
+                            
+                            <!-- Botones de Acción final -->
+                            <div class="col-12 pt-3 border-top border-light d-flex gap-2 justify-content-end">
+                                <a href="{% url 'empleado_detalle' empleado.id %}" class="btn btn-light border px-4 py-2 rounded-3 fw-medium text-secondary">
+                                    Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-success px-4 py-2 rounded-3 fw-medium shadow-sm">
+                                    <i class="bi bi-floppy me-1"></i> Guardar cambios
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script de Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Inyecta dinámicamente las clases de control de Bootstrap 5
+        document.querySelectorAll('.django-form-group input, .django-form-group textarea, .django-form-group select').forEach(el => {
+            if (el.tagName.toLowerCase() === 'select') {
+                el.classList.add('form-select', 'rounded-3');
+            } else {
+                el.classList.add('form-control', 'rounded-3');
+            }
+            if (el.tagName.toLowerCase() === 'textarea') {
+                el.setAttribute('rows', '4');
+            }
+        });
+
+        // Lógica interactiva para pintar el preview del color del Post-it
+        const tareaColorSelect = document.querySelector('.django-form-group select[name="color"]') || document.getElementById('id_color');
+        const tareaColorPreview = document.getElementById('colorPreviewTask');
+        const tareaColorMap = {
+            amarillo: '#FFF35A',
+            rosa: '#FF9EC6',
+            celeste: '#B7E2FF',
+            verde: '#A5F5B0',
+            naranja: '#FFB066',
+            purpura: '#E58BF8',
+        };
+
+        function actualizarVistaColorTarea() {
+            if (!tareaColorSelect || !tareaColorPreview) return;
+            const colorValue = tareaColorSelect.value || 'amarillo';
+            tareaColorPreview.style.backgroundColor = tareaColorMap[colorValue] || '#FFF35A';
+        }
+
+        if (tareaColorSelect) {
+            tareaColorSelect.addEventListener('change', actualizarVistaColorTarea);
+            actualizarVistaColorTarea(); // Ejecución inicial para pintar el color que ya venía guardado
+        }
+    </script>
+</body>
+</html>

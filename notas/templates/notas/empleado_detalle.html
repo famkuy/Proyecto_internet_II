@@ -1,0 +1,412 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ empleado.nombre }} - Fichajes</title>
+    <!-- Google Fonts: Inter para la interfaz y Caveat para el efecto de manuscrito del Post-it -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; }
+        .color-preview {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid #ced4da;
+            display: inline-block;
+            min-width: 42px;
+        }
+        .input-group-text.color-preview {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 0;
+            width: auto;
+            min-width: 42px;
+            justify-content: center;
+        }
+
+        /* --- ESTILOS MAESTROS DE LA PIZARRA DE POST-ITS --- */
+        .post-it {
+            position: relative;
+            background: #fff;
+            min-height: 220px;
+            padding: 2.5rem 1.5rem 1.5rem 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-radius: 0 0 0 30px/45px; /* Crea el efecto de esquina curvada */
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .post-it:hover {
+            transform: translateY(-4px) rotate(0.5deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+        }
+        /* Efecto de doblez de papel en la esquina inferior derecha */
+        .post-it::before {
+            content: "";
+            position: absolute;
+            z-index: 2;
+            right: 0;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 0 30px 30px;
+            border-color: transparent transparent #f0f0f0 #e0e0e0;
+            box-shadow: -3px -3px 5px rgba(0,0,0,0.04);
+            border-radius: 0 0 4px 0;
+        }
+        /* Cinta adhesiva superior (Efecto celo) */
+        .post-it::after {
+            content: "";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 24px;
+            background-color: rgba(255, 255, 255, 0.48);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            backdrop-filter: blur(1px);
+        }
+        /* Fuentes manuscritas dentro del post-it */
+        .post-it-titulo {
+            font-family: 'Caveat', cursive;
+            font-size: 1.65rem;
+            color: #212529;
+            margin-bottom: 0.75rem;
+            line-height: 1.2;
+        }
+        .post-it-contenido p {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            color: #495057;
+            line-height: 1.5;
+        }
+        .post-it.completada {
+            opacity: 0.7;
+            filter: grayscale(20%);
+        }
+
+        /* --- MAPA DE COLORES EXACTOS PARA LOS POST-ITS --- */
+        .post-it.color-amarillo { background: #FFF35A; }
+        .post-it.color-amarillo::before { border-color: transparent transparent #f8f9fa #d9cf4c; }
+        .post-it.color-amarillo::after { background-color: rgba(255, 248, 160, 0.6); }
+
+        .post-it.color-rosa { background: #FF9EC6; }
+        .post-it.color-rosa::before { border-color: transparent transparent #f8f9fa #d987a8; }
+        .post-it.color-rosa::after { background-color: rgba(255, 205, 222, 0.6); }
+
+        .post-it.color-celeste { background: #B7E2FF; }
+        .post-it.color-celeste::before { border-color: transparent transparent #f8f9fa #9bc0d9; }
+        .post-it.color-celeste::after { background-color: rgba(214, 237, 255, 0.6); }
+
+        .post-it.color-verde { background: #A5F5B0; }
+        .post-it.color-verde::before { border-color: transparent transparent #f8f9fa #8cd096; }
+        .post-it.color-verde::after { background-color: rgba(200, 250, 208, 0.6); }
+
+        .post-it.color-naranja { background: #FFB066; }
+        .post-it.color-naranja::before { border-color: transparent transparent #f8f9fa #d99657; }
+        .post-it.color-naranja::after { background-color: rgba(255, 220, 180, 0.6); }
+
+        .post-it.color-purpura { background: #E58BF8; }
+        .post-it.color-purpura::before { border-color: transparent transparent #f8f9fa #c376d3; }
+        .post-it.color-purpura::after { background-color: rgba(245, 200, 252, 0.6); }
+    </style>
+</head>
+<body>
+    
+    <!-- Navbar moderna y estilizada con degradado oscuro -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4 py-3" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+        <div class="container">
+            <span class="navbar-brand fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-person-badge text-primary"></i> Panel de Gestión
+            </span>
+            <a href="{% url 'notas_home' %}" class="btn btn-outline-light btn-sm rounded-2 px-3">
+                <i class="bi bi-arrow-left"></i> Volver al panel
+            </a>
+        </div>
+    </nav>
+
+    <main class="container pb-5">
+        <!-- Notificaciones y Mensajes Flotantes -->
+        {% if messages %}
+            <div class="messages-container mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Tarjeta de Perfil del Empleado -->
+        <section class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-2">
+                        {{ empleado.puesto|default:'Sin puesto asignado' }}
+                    </span>
+                    <h2 class="fw-bold text-dark display-6 mb-1">{{ empleado.nombre }}</h2>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-clock-history me-1"></i> Último fichaje: 
+                        <span class="fw-medium text-dark">
+                            {% if empleado.ultima_ficha %}{{ empleado.ultima_ficha.get_tipo_display }} — {{ empleado.ultima_ficha.fecha_hora|date:'d/m/Y H:i' }}{% else %}Sin registros recientes{% endif %}
+                        </span>
+                    </p>
+                </div>
+                <div class="bg-light p-3 rounded-3 text-md-end border">
+                    <span class="text-muted d-block small fw-medium text-uppercase tracking-wider">Horas Acumuladas</span>
+                    <span class="h2 fw-bold text-primary mb-0">{{ empleado.horas_acumuladas|floatformat:2 }} hrs</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="row g-4">
+            <!-- COLUMNA IZQUIERDA: Fichajes y Tareas TIC -->
+            <div class="col-lg-7">
+                
+                <!-- Sección: Registrar Fichaje -->
+                <section class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <h3 class="h5 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-fingerprint text-primary"></i> Registrar Asistencia
+                    </h3>
+                    <form method="post" action="{% url 'fichar_empleado' empleado.id %}" class="django-form-group">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label text-secondary small fw-medium">Nota u observación del fichaje</label>
+                            {{ form.nota }}
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="action" value="in" class="btn btn-primary px-4 py-2 rounded-3 fw-medium flex-grow-1 shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Marcar Entrada
+                            </button>
+                            <button type="submit" name="action" value="out" class="btn btn-warning px-4 py-2 rounded-3 fw-medium flex-grow-1 shadow-sm">
+                                <i class="bi bi-box-arrow-left me-1"></i> Marcar Salida
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                {% if user.is_staff or user.is_superuser %}
+                <!-- Sección: Agregar Tarea -->
+                <section class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-plus-circle text-success"></i> Asignar Nueva Tarea
+                        </h3>
+                        <span class="badge bg-info-subtle text-info fw-medium px-2 py-1 rounded">Abiertas: {{ empleado.tareas_abiertas }}</span>
+                    </div>
+                    <form method="post" action="{% url 'crear_tarea' empleado.id %}" class="django-form-group">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-secondary small fw-medium">Título de la tarea</label>
+                                {{ tarea_form.titulo }}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label text-secondary small fw-medium">Color del post-it</label>
+                                <div class="input-group">
+                                    {{ tarea_form.color }}
+                                    <span class="input-group-text color-preview" id="colorPreviewTask"></span>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label text-secondary small fw-medium">Descripción detallada</label>
+                                {{ tarea_form.descripcion }}
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-success px-4 rounded-3 fw-medium shadow-sm">
+                                    <i class="bi bi-check-lg me-1"></i> Agregar Tarea
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+                {% endif %}
+
+                <!-- Sección: Listado de Tareas (Efecto Pizarra en Rejilla) -->
+                <section class="mb-4">
+                    <h3 class="h5 fw-bold text-dark mb-4">Listado de Tareas Asignadas</h3>
+                    {% if tareas %}
+                        <!-- Implementación de Grid con Bootstrap -->
+                        <div class="row row-cols-1 row-cols-md-2 g-4 pt-2">
+                            {% for tarea in tareas %}
+                                <div class="col">
+                                    <article class="post-it color-{{ tarea.color }} {% if tarea.estado != 'open' %}completada{% endif %}">
+                                        {% if user.is_staff or user.is_superuser %}
+                                        <!-- Menú de opciones (Tres puntos) -->
+                                        <div class="dropdown position-absolute" style="top: 12px; right: 15px;">
+                                            <button class="btn btn-link p-0 text-muted border-0 shadow-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bi bi-three-dots-vertical fs-5"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3">
+                                                <li>
+                                                    <a class="dropdown-item" href="{% url 'toggle_tarea' empleado.id tarea.id %}">
+                                                        {% if tarea.estado == 'open' %}
+                                                            <i class="bi bi-check-lg me-2"></i> Completar
+                                                        {% else %}
+                                                            <i class="bi bi-arrow-counterclockwise me-2"></i> Reabrir
+                                                        {% endif %}
+                                                    </a>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <a class="dropdown-item text-warning" href="{% url 'editar_tarea' empleado.id tarea.id %}">
+                                                        <i class="bi bi-pencil-square me-2"></i> Editar
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <button class="dropdown-item text-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteTaskModal{{ tarea.id }}">
+                                                        <i class="bi bi-trash me-2"></i> Eliminar
+                                                    </button>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="post-it-header d-flex justify-content-between align-items-start">
+                                            <h4 class="post-it-titulo text-truncate pe-3" style="max-width: 80%;">{{ tarea.titulo }}</h4>
+                                        </div>
+                                        
+                                        <div class="post-it-contenido mb-4">
+                                            <p>{{ tarea.descripcion|default:'Sin descripción adicional.' }}</p>
+                                        </div>
+                                        
+                                        {% if user.is_staff or user.is_superuser %}
+                                        <!-- Footer del post-it con línea sutil divisoria y botón transparente -->
+                                        <div class="post-it-footer pt-2 border-top border-dark border-opacity-10 position-absolute bottom-0 start-0 w-100 px-4 pb-3">
+                                            <div class="post-it-acciones">
+                                                <a href="{% url 'toggle_tarea' empleado.id tarea.id %}" class="btn btn-sm w-100 rounded-2 fw-medium px-2 py-1 {% if tarea.estado == 'open' %}btn-outline-dark{% else %}btn-dark{% endif %}" style="font-size: 0.85rem; --bs-btn-bg: transparent;">
+                                                    {% if tarea.estado == 'open' %}
+                                                        <i class="bi bi-check-lg me-1"></i> Completar
+                                                    {% else %}
+                                                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reabrir
+                                                    {% endif %}
+                                                </a>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </article>
+                                </div>
+
+                                <div class="modal fade" id="deleteTaskModal{{ tarea.id }}" tabindex="-1" aria-labelledby="deleteTaskModalLabel{{ tarea.id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0 shadow">
+                                            <div class="modal-header border-0">
+                                                <h5 class="modal-title fw-bold text-danger" id="deleteTaskModalLabel{{ tarea.id }}">Eliminar tarea</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                            </div>
+                                            <div class="modal-body text-secondary">
+                                                <p class="mb-0">¿Seguro que quieres eliminar la tarea <strong>{{ tarea.titulo }}</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer border-0">
+                                                <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Cancelar</button>
+                                                <a href="{% url 'eliminar_tarea' empleado.id tarea.id %}" class="btn btn-danger rounded-3">
+                                                    <i class="bi bi-trash me-1"></i> Eliminar
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-light border text-center text-muted p-4 rounded-4 shadow-sm">
+                            <i class="bi bi-clipboard-x display-6 d-block mb-2 text-secondary"></i>
+                            Este empleado no tiene tareas pendientes.
+                        </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: Historial de Fichajes -->
+            <div class="col-lg-5">
+                <section class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h3 class="h5 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-week text-secondary"></i> Historial de Fichajes
+                    </h3>
+                    {% if fichas %}
+                        <div class="table-responsive" style="max-height: 580px; overflow-y: auto;">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th class="small fw-semibold text-secondary py-3">Acción</th>
+                                        <th class="small fw-semibold text-secondary py-3">Fecha / Hora</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ficha in fichas %}
+                                        <tr>
+                                            <td class="py-3">
+                                                <span class="d-block fw-bold text-dark">
+                                                    {% if ficha.tipo == 'in' %}
+                                                        <i class="bi bi-arrow-right-circle-fill text-success me-1"></i>
+                                                    {% else %}
+                                                        <i class="bi bi-arrow-left-circle-fill text-danger me-1"></i>
+                                                    {% endif %}
+                                                    {{ ficha.get_tipo_display }}
+                                                </span>
+                                                <small class="text-muted d-block text-wrap style-long-text" style="max-width: 180px;">
+                                                    {{ ficha.nota|default:'—' }}
+                                                </small>
+                                            </td>
+                                            <td class="py-3 text-end text-sm-start">
+                                                <span class="badge bg-light text-dark border rounded-pill px-2 py-1 font-monospace small">
+                                                    {{ ficha.fecha_hora|date:'d/m/Y H:i' }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted p-4">
+                            <i class="bi bi-calendar-x display-6 d-block mb-2 text-secondary"></i>
+                            Aún no se registran fichajes para este empleado.
+                        </div>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script de Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Inyecta las clases globales de control de formulario a los elementos autogenerados por Django
+        document.querySelectorAll('.django-form-group input, .django-form-group textarea').forEach(el => {
+            el.classList.add('form-control', 'rounded-3');
+            if (el.tagName.toLowerCase() === 'textarea') {
+                el.setAttribute('rows', '2');
+            }
+        });
+
+        const tareaColorSelect = document.getElementById('id_color');
+        const tareaColorPreview = document.getElementById('colorPreviewTask');
+        const tareaColorMap = {
+            amarillo: '#FFF35A',
+            rosa: '#FF9EC6',
+            celeste: '#B7E2FF',
+            verde: '#A5F5B0',
+            naranja: '#FFB066',
+            purpura: '#E58BF8',
+        };
+
+        function actualizarVistaColorTarea() {
+            if (!tareaColorSelect || !tareaColorPreview) return;
+            const colorValue = tareaColorSelect.value || 'amarillo';
+            tareaColorPreview.style.backgroundColor = tareaColorMap[colorValue] || '#FFF35A';
+        }
+
+        if (tareaColorSelect) {
+            tareaColorSelect.classList.add('form-select');
+            tareaColorSelect.addEventListener('change', actualizarVistaColorTarea);
+            actualizarVistaColorTarea();
+        }
+    </script>
+</body>
+</html>

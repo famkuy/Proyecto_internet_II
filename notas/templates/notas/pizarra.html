@@ -4,10 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>Pizarra de Notas - Post-it</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="{% static 'notas/css/pizarra.css' %}?v={% now 'U' %}">
+    <link rel="stylesheet" href="{% static 'notas/css/pizarra.css' %}">
+    <style>
+        html, body { background-color: #000 !important; background-image: none !important; color: #fff !important; }
+        .pizarra-container, .pizarra { background-color: #000 !important; background-image: none !important; }
+        .navbar { background-color: #000 !important; }
+    </style>
 </head>
 <body>
     <nav class="navbar navbar-dark bg-dark">
@@ -18,76 +23,7 @@
     </nav>
 
     <div class="pizarra-container">
-        <div class="crear-panel card shadow-sm mb-4 p-3 d-none" id="crearPanel">
-            <h5 class="mb-3">Crear nota rápida</h5>
-            {% if form.errors %}
-                <div class="alert alert-danger py-2 px-3 mb-3">Completa los campos requeridos.</div>
-            {% endif %}
-            <form method="post" action="{% url 'pizarra' %}" id="crearNotaInline" class="crear-nota-form">
-                {% csrf_token %}
-                <div class="crear-step crear-color">
-                    <label for="colorWheelForm">Elige el color primero</label>
-                    <div class="d-flex align-items-center gap-2">
-                        <input type="color" id="colorWheelForm" class="form-control form-control-color" value="#FFF176">
-                        <span class="color-swatch" id="newColorSwatch"></span>
-                        <span class="color-label text-white" id="newColorLabel">Amarillo</span>
-                    </div>
-                    <input type="hidden" id="id_color" name="color" value="amarillo">
-                </div>
-
-                <div class="crear-step crear-title d-none">
-                    <label for="id_titulo">Ahora escribe el título</label>
-                    {{ form.titulo }}
-                </div>
-
-                <div class="crear-step crear-content d-none">
-                    <label for="id_contenido">Luego escribe la descripción</label>
-                    {{ form.contenido }}
-                </div>
-
-                <div class="crear-actions d-none mt-2">
-                    <button type="submit" class="btn btn-success btn-sm w-100">Agregar nota</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="pizarra" id="pizarra">
-            {% for nota in notas %}
-                {% with x=nota.posicion_x y=nota.posicion_y %}
-                <div class="post-it color-{{ nota.color }} {% if nota.completada %}completada{% endif %}" 
-                     data-id="{{ nota.id }}" 
-                     data-x="{{ x }}" 
-                     data-y="{{ y }}"
-                     style="left: {{ x }}px; top: {{ y }}px;">
-                    
-                    <div class="post-it-header">
-                        <h5 class="post-it-titulo">{{ nota.titulo }}</h5>
-                        <button class="post-it-close" onclick="eliminarNota({{ nota.id }})">×</button>
-                    </div>
-                    
-                    <div class="post-it-contenido">
-                        <p>{{ nota.contenido }}</p>
-                    </div>
-                    
-                    <div class="post-it-footer">
-                        <small class="fecha">{{ nota.fecha_creacion|date:"d/m/Y H:i" }}</small>
-                        <div class="post-it-acciones">
-                            <a href="{% url 'editar_nota' nota.id %}" class="btn btn-sm btn-primary">✏️</a>
-                            <button class="btn btn-sm btn-warning" onclick="toggleCompletada({{ nota.id }})" 
-                                    title="{% if nota.completada %}Marcar incompleta{% else %}Marcar completada{% endif %}">
-                                {% if nota.completada %}✓{% else %}○{% endif %}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                {% endwith %}
-            {% empty %}
-                <div class="vacio-mensaje">
-                    <h3>No hay notas aún</h3>
-                    <p>¡Crea tu primera nota!</p>
-                </div>
-            {% endfor %}
-        </div>
+        <div class="pizarra" id="pizarra"></div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

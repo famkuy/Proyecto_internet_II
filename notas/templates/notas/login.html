@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso - TIC de Empleados</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<!-- Usamos un fondo degradado integrado de Bootstrap (bg-gradient) con un tono oscuro/azul profesional -->
+<body class="bg-dark bg-gradient min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+
+    <div class="container" style="max-width: 430px;">
+        <!-- Tarjeta blanca con bordes redondeados, sombra pronunciada y padding interno -->
+        <div class="card border-0 shadow-lg rounded-4 p-4 p-sm-5 bg-white">
+            
+            <!-- Cabecera -->
+            <div class="text-center mb-4">
+                <h1 class="fw-bold h3 text-dark mb-1">Bienvenido</h1>
+                <p class="text-muted small">Accede al sistema TIC de empleados</p>
+            </div>
+            
+            <form method="post" class="needs-validation">
+                {% csrf_token %}
+                
+                <!-- Errores generales del formulario -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger p-2 small mb-3">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+                
+                <!-- Campo: Usuario -->
+                <div class="mb-3">
+                    <label class="form-label fw-medium text-secondary small mb-1">{{ form.username.label }}</label>
+                    <div class="django-input-group">
+                        {{ form.username }}
+                    </div>
+                    {% if form.username.errors %}
+                        <div class="text-danger style-errors small mt-1">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Campo: Contraseña -->
+                <div class="mb-4">
+                    <label class="form-label fw-medium text-secondary small mb-1">{{ form.password.label }}</label>
+                    <div class="django-input-group">
+                        {{ form.password }}
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="text-danger style-errors small mt-1">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+                
+                <!-- Botón de entrada estilizado en azul (primary) -->
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fs-6 fw-medium shadow-sm py-2">
+                    Entrar al Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 
+      TRUCO MÁGICO EN JAVASCRIPT:
+      Como Django renderiza los inputs limpios sin clases, este script busca los inputs dentro de nuestro formulario
+      y les añade las clases de Bootstrap sobre la marcha para que se vean perfectos.
+    -->
+    <script>
+        document.querySelectorAll('.django-input-group input').forEach(input => {
+            input.classList.add('form-control', 'rounded-3', 'py-2');
+        });
+        
+        // Limpia las viñetas feas si Django devuelve errores en forma de listas (ul/li)
+        document.querySelectorAll('.style-errors ul').forEach(ul => {
+            ul.style.listStyle = 'none';
+            ul.style.padding = '0';
+            ul.style.margin = '0';
+        });
+    </script>
+</body>
+</html>

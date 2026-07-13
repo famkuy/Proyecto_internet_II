@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel TIC - Empleados</title>
+    <!-- Bootstrap 5 CDN e Iconos Oficiales -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light font-family-sans-serif">
+    
+    <!-- Navbar con degradado sutil usando utilidades oscuras de Bootstrap -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark bg-gradient shadow-sm mb-4 py-3">
+        <div class="container">
+            <span class="navbar-brand fw-bold d-flex align-items-center gap-2">
+                <i class="bi bi-cpu text-info"></i> Sistema TIC de Empleados
+            </span>
+            <div class="d-flex gap-2">
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm rounded-3 px-3">
+                    <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-5">
+        <!-- Notificaciones de Django -->
+        {% if messages %}
+            <div class="messages-container mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Sección de Resumen General (Métricas rápidas) -->
+        <section class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white d-flex flex-row align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small fw-medium text-uppercase d-block mb-1">Personal Activo</span>
+                        <h2 class="fw-bold text-dark display-5 mb-0">{{ empleados|length }}</h2>
+                    </div>
+                    <div class="bg-primary-subtle p-3 rounded-3 text-primary">
+                        <i class="bi bi-people-fill fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bloque Principal de Contenido -->
+        <div class="row g-4">
+            <!-- COLUMNA IZQUIERDA: Tarjetas de los Empleados -->
+            <div class="col-lg-8">
+                <h3 class="h5 fw-bold text-dark mb-3">Nómina de Empleados</h3>
+                <section class="row g-3">
+                    {% for empleado in empleados %}
+                        <div class="col-md-6">
+                            <article class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h4 class="h5 fw-bold text-dark mb-0 text-truncate" style="max-width: 85%;">{{ empleado.nombre }}</h4>
+                                        <!-- Badge dinámico de tareas pendientes -->
+                                        <span class="badge {% if empleado.tareas_abiertas > 0 %}bg-warning-subtle text-warning{% else %}bg-light text-secondary border{% endif %} rounded">
+                                            <i class="bi bi-list-task"></i> {{ empleado.tareas_abiertas }}
+                                        </span>
+                                    </div>
+                                    <span class="badge bg-light text-secondary border px-2 py-1 small rounded-2 mb-3">
+                                        {{ empleado.puesto|default:'Sin puesto' }}
+                                    </span>
+                                    
+                                    <div class="small text-secondary mb-3">
+                                        <p class="mb-1">
+                                            <i class="bi bi-fingerprint text-muted me-1"></i> Estado: 
+                                            <span class="fw-medium text-dark">
+                                                {% if empleado.ultima_ficha %}{{ empleado.ultima_ficha.get_tipo_display }}{% else %}Sin registros{% endif %}
+                                            </span>
+                                        </p>
+                                        <p class="mb-0">
+                                            <i class="bi bi-hourglass-split text-muted me-1"></i> Acumulado: 
+                                            <span class="fw-medium text-dark">{{ empleado.horas_acumuladas|floatformat:2 }} hrs</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-top border-light mt-auto">
+                                    <a href="{% url 'empleado_detalle' empleado.id %}" class="btn btn-primary btn-sm w-100 rounded-3 fw-medium py-2">
+                                        <i class="bi bi-eye me-1"></i> Gestionar Empleado
+                                    </a>
+                                </div>
+                            </article>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-light border border-light-subtle text-center text-muted p-5 rounded-4 shadow-sm">
+                                <i class="bi bi-person-exclamation display-4 d-block mb-3 text-secondary"></i>
+                                No hay empleados registrados en el sistema.
+                            </div>
+                        </div>
+                    {% endfor %}
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: Formulario para Agregar Empleado -->
+            <div class="col-lg-4">
+                <section class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-lg-top" style="top: 24px;">
+                    <h3 class="h5 fw-bold text-dark mb-3 d-flex align-items-center gap-2">
+                        <i class="bi bi-person-plus-fill text-success"></i> Alta de Empleado
+                    </h3>
+                    <form method="post" class="django-bootstrap-form">
+                        {% csrf_token %}
+                        <!-- El contenedor donde el script inyectará las clases a los párrafos de Django -->
+                        <div class="mb-3">
+                            {{ form.as_p }}
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 rounded-3 fw-medium py-2 shadow-sm">
+                            <i class="bi bi-floppy me-1"></i> Guardar Empleado
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- JS de Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script de adecuación para renderizar de forma fluida el 'form.as_p' de Django -->
+    <script>
+        document.querySelectorAll('.django-bootstrap-form p').forEach(p => {
+            // Convierte los contenedores p nativos en estructuras elegantes de Bootstrap
+            p.classList.add('mb-3');
+            const label = p.querySelector('label');
+            const input = p.querySelector('input, select, textarea');
+            
+            if (label) {
+                label.classList.add('form-label', 'text-secondary', 'small', 'fw-medium', 'mb-1');
+            }
+            if (input) {
+                input.classList.add('form-control', 'rounded-3');
+            }
+        });
+    </script>
+</body>
+</html>

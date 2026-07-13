@@ -120,3 +120,7 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'notas' / 'static',
 ]
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'notas_home'
+LOGOUT_REDIRECT_URL = 'login'

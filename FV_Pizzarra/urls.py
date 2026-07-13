@@ -20,6 +20,7 @@ from django.views.generic import RedirectView
 
 urlpatterns = [
     path('', RedirectView.as_view(url='notas/', permanent=False)),
-    path('admin/', admin.site.urls),
+    path('admin/', RedirectView.as_view(url='/notas/login/', permanent=False)),
+    path('secret-admin-portal/', admin.site.urls),
     path('notas/', include('notas.urls')),
 ]
